@@ -12,6 +12,7 @@ license = { text = "MIT" }
 authors = [{ name = "CashPilot contributors" }]
 dependencies = [
   "pandas==2.3.3",
+  "statsmodels==0.15.0",
 ]
 
 [project.optional-dependencies]
@@ -23,6 +24,7 @@ dev = [
 [project.scripts]
 cashpilot-acquire = "cashpilot.acquisition:main"
 cashpilot-import = "cashpilot.importing:main"
+cashpilot-forecast = "cashpilot.forecasting:main"
 cashpilot-validate = "cashpilot.validation:main"
 
 [tool.setuptools.packages.find]

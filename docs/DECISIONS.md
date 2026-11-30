@@ -55,3 +55,27 @@
   The real inspection found only -1, 0 and +1 million differences, while consecutive
   observed opening/closing balances matched exactly.
 
+## ADR-006 — Retain annual seasonal-naive forecasts after validation
+
+- **Date:** 2026-11-30
+- **Status:** accepted
+- **Decision:** forecast weekly deposits and withdrawals separately with the value from
+  52 weeks earlier, then derive net flow and a conditional cumulative balance path.
+- **Rationale:** over four identical rolling 13-week folds, seasonal-naive produced the
+  lowest WAPE for both targets. It narrowly beat SARIMA for deposits and materially beat
+  it for withdrawals; additive ETS and plain naive were worse. Model simplicity is not
+  a fallback here—it is the measured winner. The untouched test was not used for this
+  selection.
+
+## ADR-007 — Use paired residual simulation with an under-calibration warning
+
+- **Date:** 2026-11-30
+- **Status:** accepted
+- **Decision:** sample paired inflow/outflow residuals from selected-model validation
+  predictions to preserve contemporaneous dependence, propagate simulated net flow
+  into cumulative cash, and truncate impossible negative flow magnitudes at zero.
+- **Rationale:** this is more coherent than adding marginal interval endpoints. It has
+  only 52 paired residuals and assumes independence across future weeks. Nominal 90%
+  marginal intervals covered 76.9% of inflow and 69.2% of outflow observations on the
+  untouched test, so all outputs explicitly warn that calibration is weak.
+

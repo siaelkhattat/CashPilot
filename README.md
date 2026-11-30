@@ -35,6 +35,7 @@ uv run cashpilot-acquire --start-date 2015-01-01
 uv run cashpilot-validate data/raw/<downloaded-file>.csv \
   --quarantine data/quarantine/rejected_rows.csv
 uv run cashpilot-import data/raw/<downloaded-file>.csv
+uv run cashpilot-forecast
 ```
 
 The acquisition command queries the official, unauthenticated Fiscal Data API,
@@ -71,4 +72,19 @@ uv run ruff check .
 - weekly treasury aggregation, flow identities, balance reconciliation and continuity
   checks;
 - reproducible descriptive diagnostics and observed-history SVG.
+- rolling-origin 13-week backtests across naive, annual seasonal-naive, additive ETS
+  and SARIMA candidates, with an untouched final test and residual-simulation
+  uncertainty artifacts.
+
+## Verified forecasting result
+
+Four rolling validation origins selected the 52-week seasonal-naive model independently
+for deposits and withdrawals. On the untouched final 13 weeks it achieved 13.12% WAPE
+for deposits and 16.72% for withdrawals, versus 17.88% and 20.31% for the plain naive
+baseline. The nominal 90% intervals under-covered (76.9% and 69.2%), so the UI and
+reports must present them as limited-sample uncertainty, not calibrated guarantees.
+
+Generated local artifacts include validation/test predictions, metrics by horizon,
+model metadata, the next 13-week conditional forecast, and an uncertainty chart under
+`reports/generated/`.
 
