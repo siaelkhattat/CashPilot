@@ -79,3 +79,25 @@
   marginal intervals covered 76.9% of inflow and 69.2% of outflow observations on the
   untouched test, so all outputs explicitly warn that calibration is weak.
 
+## ADR-008 — Keep scenarios explicit and separate from observations
+
+- **Date:** 2026-11-30
+- **Status:** accepted
+- **Decision:** scenario controls modify forecast deposits and withdrawals only. A
+  delayed share is removed from its original week and added once at the destination;
+  amounts shifted past week 13 are disclosed separately. Financing inflows/outflows are
+  explicit schedules. Paths begin at the last observed close and remain `is_observed =
+  false`.
+- **Rationale:** prevents double-counting expected receipts, preserves financial
+  identities, and makes hypothetical assumptions auditable.
+
+## ADR-009 — Advisory local alerts and artifact-driven UI
+
+- **Date:** 2026-11-30
+- **Status:** accepted
+- **Decision:** Streamlit reads SQLite/forecast artifacts and raises local alerts for
+  stale forecasts, conditional reserve breaches, negative modeled cash and interval
+  under-coverage. It never sends instructions or initiates payments.
+- **Rationale:** provides a credible analyst workflow without credentials, external
+  messaging or unsupported automation.
+

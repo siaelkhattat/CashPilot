@@ -12,7 +12,9 @@ license = { text = "MIT" }
 authors = [{ name = "CashPilot contributors" }]
 dependencies = [
   "pandas==2.3.3",
+  "plotly==7.2.0",
   "statsmodels==0.15.0",
+  "streamlit==1.65.0",
 ]
 
 [project.optional-dependencies]

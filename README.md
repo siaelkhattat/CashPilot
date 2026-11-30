@@ -36,6 +36,7 @@ uv run cashpilot-validate data/raw/<downloaded-file>.csv \
   --quarantine data/quarantine/rejected_rows.csv
 uv run cashpilot-import data/raw/<downloaded-file>.csv
 uv run cashpilot-forecast
+uv run streamlit run app/streamlit_app.py
 ```
 
 The acquisition command queries the official, unauthenticated Fiscal Data API,
@@ -75,6 +76,8 @@ uv run ruff check .
 - rolling-origin 13-week backtests across naive, annual seasonal-naive, additive ETS
   and SARIMA candidates, with an untouched final test and residual-simulation
   uncertainty artifacts.
+- six-tab Streamlit dashboard with data-quality evidence, history, model evaluation,
+  explicit scenario controls and advisory reserve/funding/freshness alerts.
 
 ## Verified forecasting result
 
@@ -87,4 +90,8 @@ reports must present them as limited-sample uncertainty, not calibrated guarante
 Generated local artifacts include validation/test predictions, metrics by horizon,
 model metadata, the next 13-week conditional forecast, and an uncertainty chart under
 `reports/generated/`.
+
+The dashboard reads generated artifacts rather than hard-coded demo values. Scenario
+reserve thresholds, timing delays, flow stresses and financing are explicit user inputs;
+scenario paths are always labeled modeled and never overwrite observations.
 
