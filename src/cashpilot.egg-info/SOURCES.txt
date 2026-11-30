@@ -1,0 +1,12 @@
+README.md
+pyproject.toml
+src/cashpilot/__init__.py
+src/cashpilot/acquisition.py
+src/cashpilot/validation.py
+src/cashpilot.egg-info/PKG-INFO
+src/cashpilot.egg-info/SOURCES.txt
+src/cashpilot.egg-info/dependency_links.txt
+src/cashpilot.egg-info/entry_points.txt
+src/cashpilot.egg-info/requires.txt
+src/cashpilot.egg-info/top_level.txt
+tests/test_validation.py

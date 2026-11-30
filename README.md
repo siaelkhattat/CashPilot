@@ -1,0 +1,58 @@
+# CashPilot
+
+CashPilot is a local-first analytical prototype for treasury monitoring, cash-flow
+forecasting, scenario analysis, and workflow automation. It is a portfolio project,
+not a banking system, and it never initiates payments.
+
+## Current status
+
+Milestone M1 is complete. The selected source is the U.S. Treasury Bureau of the
+Fiscal Service **Daily Treasury Statement (DTS)**. It contains observed daily opening
+and closing Treasury General Account balances and daily deposits and withdrawals.
+Amounts are USD millions. This is real public-sector treasury data, not a corporate
+ledger; CashPilot does not present it as a private company's cash position.
+
+See [the dataset record](docs/DATASET.md), [decisions](docs/DECISIONS.md), and
+[roadmap](docs/ROADMAP.md) for evidence and limitations.
+
+The 2026-11-30 inspection acquired 10,122 rows (2015-01-02 through 2026-11-25).
+All rows passed schema validation. The internally consistent TGA regime contains
+1,155 reporting days from 2022-04-18 onward; daily balance reconciliation differs by
+at most USD 1 million because the publisher rounds every figure to USD millions.
+
+## Setup
+
+Python 3.10–3.13 and `uv` are supported.
+
+```bash
+uv sync --extra dev
+```
+
+## Acquire and validate the real dataset
+
+```bash
+uv run cashpilot-acquire --start-date 2015-01-01
+uv run cashpilot-validate data/raw/<downloaded-file>.csv \
+  --quarantine data/quarantine/rejected_rows.csv
+```
+
+The acquisition command queries the official, unauthenticated Fiscal Data API,
+preserves the unmodified API rows in a timestamped CSV, and records a SHA-256 hash
+and request metadata beside it. Raw and rejected data are intentionally ignored by
+Git; acquisition is reproducible and the source permits reuse without restriction.
+
+## Quality checks
+
+```bash
+uv run python -m pytest
+uv run ruff check .
+```
+
+## Financial interpretation
+
+- The source reports USD millions, rounded to the nearest million.
+- Deposits and withdrawals are cash movements. They are not revenue and expenses.
+- Historical balances are used only where the source reports them.
+- Missing source values are not filled with zero.
+- Forecasts, scenarios, and alerts are analytical and advisory.
+

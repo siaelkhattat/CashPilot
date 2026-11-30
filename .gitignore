@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.env
+
+# Acquired financial data and generated artifacts are reproducible and remain local.
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/quarantine/*
+!data/quarantine/.gitkeep
+reports/generated/*
+!reports/generated/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+
+# Local application state
+.streamlit/secrets.toml
+

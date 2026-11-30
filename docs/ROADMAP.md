@@ -1,0 +1,19 @@
+# Roadmap
+
+Status date: 2026-11-30.
+
+| Milestone | Status | Evidence / next gate |
+|---|---|---|
+| M1 — Dataset, scaffold, validation | Complete | 10,122 real rows inspected; 0 rejected; manifest/SHA-256 recorded; 4 tests pass and Ruff passes. |
+| M2 — Ingestion, storage, treasury, EDA | Not started | Normalize TGA daily facts, quarantine invalid rows, SQLite idempotency, reconciliation and time-series diagnostics. |
+| M3 — Forecasting and backtests | Not started | Rolling-origin validation, untouched final period, baselines/ETS/SARIMA, uncertainty and saved metrics. |
+| M4 — Dashboard, scenarios, alerts | Not started | Streamlit UI, conditional cash scenarios and advisory reserve alerts. |
+| M5 — Automation, reports, CI | Not started | End-to-end CLI, scheduler, Excel/PDF, run logs and GitHub Actions. |
+| M6 — Advanced ML and portfolio finish | Not started | Add only if justified; otherwise document why omitted. Architecture, screenshots and measured workflow/model evidence. |
+
+## Acceptance discipline
+
+Each completed milestone must have passing tests/lint, documented evidence, a logical
+commit, and a verified push. Model scores and workflow timings will be recorded only
+after execution; no target results are predeclared.
+

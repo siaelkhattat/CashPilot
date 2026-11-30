@@ -1,0 +1,66 @@
+Metadata-Version: 2.4
+Name: cashpilot
+Version: 0.1.0
+Summary: A local-first treasury analytics and cash-flow forecasting portfolio application
+Author: CashPilot contributors
+License: MIT
+Requires-Python: <3.14,>=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: pandas==2.3.3
+Provides-Extra: dev
+Requires-Dist: pytest==8.4.2; extra == "dev"
+Requires-Dist: ruff==0.14.7; extra == "dev"
+
+# CashPilot
+
+CashPilot is a local-first analytical prototype for treasury monitoring, cash-flow
+forecasting, scenario analysis, and workflow automation. It is a portfolio project,
+not a banking system, and it never initiates payments.
+
+## Current status
+
+Milestone M1 is in progress. The selected source is the U.S. Treasury Bureau of the
+Fiscal Service **Daily Treasury Statement (DTS)**. It contains observed daily opening
+and closing Treasury General Account balances and daily deposits and withdrawals.
+Amounts are USD millions. This is real public-sector treasury data, not a corporate
+ledger; CashPilot does not present it as a private company's cash position.
+
+See [the dataset record](docs/DATASET.md), [decisions](docs/DECISIONS.md), and
+[roadmap](docs/ROADMAP.md) for evidence and limitations.
+
+## Setup
+
+Python 3.10–3.13 and `uv` are supported.
+
+```bash
+uv sync --extra dev
+```
+
+## Acquire and validate the real dataset
+
+```bash
+uv run cashpilot-acquire --start-date 2015-01-01
+uv run cashpilot-validate data/raw/<downloaded-file>.csv \
+  --quarantine data/quarantine/rejected_rows.csv
+```
+
+The acquisition command queries the official, unauthenticated Fiscal Data API,
+preserves the unmodified API rows in a timestamped CSV, and records a SHA-256 hash
+and request metadata beside it. Raw and rejected data are intentionally ignored by
+Git; acquisition is reproducible and the source permits reuse without restriction.
+
+## Quality checks
+
+```bash
+uv run python -m pytest
+uv run ruff check .
+```
+
+## Financial interpretation
+
+- The source reports USD millions, rounded to the nearest million.
+- Deposits and withdrawals are cash movements. They are not revenue and expenses.
+- Historical balances are used only where the source reports them.
+- Missing source values are not filled with zero.
+- Forecasts, scenarios, and alerts are analytical and advisory.
+
