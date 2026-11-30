@@ -22,6 +22,7 @@ dev = [
 
 [project.scripts]
 cashpilot-acquire = "cashpilot.acquisition:main"
+cashpilot-import = "cashpilot.importing:main"
 cashpilot-validate = "cashpilot.validation:main"
 
 [tool.setuptools.packages.find]

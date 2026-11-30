@@ -5,7 +5,7 @@ Status date: 2026-11-30.
 | Milestone | Status | Evidence / next gate |
 |---|---|---|
 | M1 — Dataset, scaffold, validation | Complete | 10,122 real rows inspected; 0 rejected; manifest/SHA-256 recorded; 4 tests pass and Ruff passes. |
-| M2 — Ingestion, storage, treasury, EDA | Not started | Normalize TGA daily facts, quarantine invalid rows, SQLite idempotency, reconciliation and time-series diagnostics. |
+| M2 — Ingestion, storage, treasury, EDA | Complete | 1,155 daily/241 weekly facts; repeat import idempotent; 0 continuity breaks; identities tested; EDA JSON/SVG generated. |
 | M3 — Forecasting and backtests | Not started | Rolling-origin validation, untouched final period, baselines/ETS/SARIMA, uncertainty and saved metrics. |
 | M4 — Dashboard, scenarios, alerts | Not started | Streamlit UI, conditional cash scenarios and advisory reserve alerts. |
 | M5 — Automation, reports, CI | Not started | End-to-end CLI, scheduler, Excel/PDF, run logs and GitHub Actions. |

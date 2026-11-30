@@ -34,12 +34,18 @@ uv sync --extra dev
 uv run cashpilot-acquire --start-date 2015-01-01
 uv run cashpilot-validate data/raw/<downloaded-file>.csv \
   --quarantine data/quarantine/rejected_rows.csv
+uv run cashpilot-import data/raw/<downloaded-file>.csv
 ```
 
 The acquisition command queries the official, unauthenticated Fiscal Data API,
 preserves the unmodified API rows in a timestamped CSV, and records a SHA-256 hash
 and request metadata beside it. Raw and rejected data are intentionally ignored by
 Git; acquisition is reproducible and the source permits reuse without restriction.
+
+The import command validates source rows, normalizes the four complete TGA metrics,
+persists an idempotent SQLite import, writes daily and Friday-ending weekly extracts,
+and produces `reports/generated/eda_summary.json` and `history.svg`. Repeating the
+same source file does not create a second import.
 
 ## Quality checks
 
@@ -55,4 +61,14 @@ uv run ruff check .
 - Historical balances are used only where the source reports them.
 - Missing source values are not filled with zero.
 - Forecasts, scenarios, and alerts are analytical and advisory.
+
+## Implemented modules
+
+- immutable API acquisition and provenance manifests;
+- schema/date/numeric/duplicate validation and explicit quarantine output;
+- daily TGA normalization with a ±USD 1 million source-rounding tolerance;
+- SQLite import ledger and daily fact table with SHA-256 idempotency;
+- weekly treasury aggregation, flow identities, balance reconciliation and continuity
+  checks;
+- reproducible descriptive diagnostics and observed-history SVG.
 
