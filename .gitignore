@@ -18,6 +18,7 @@ data/quarantine/*
 !data/quarantine/.gitkeep
 reports/generated/*
 !reports/generated/.gitkeep
+output/
 *.db
 *.sqlite
 *.sqlite3

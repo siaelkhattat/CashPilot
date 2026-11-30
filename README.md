@@ -36,6 +36,9 @@ uv run cashpilot-validate data/raw/<downloaded-file>.csv \
   --quarantine data/quarantine/rejected_rows.csv
 uv run cashpilot-import data/raw/<downloaded-file>.csv
 uv run cashpilot-forecast
+uv run cashpilot-run \
+  --source data/raw/<downloaded-file>.csv \
+  --minimum-reserve 500000
 uv run streamlit run app/streamlit_app.py
 ```
 
@@ -94,4 +97,27 @@ model metadata, the next 13-week conditional forecast, and an uncertainty chart 
 The dashboard reads generated artifacts rather than hard-coded demo values. Scenario
 reserve thresholds, timing delays, flow stresses and financing are explicit user inputs;
 scenario paths are always labeled modeled and never overwrite observations.
+
+## Local automation and reports
+
+`cashpilot-run` performs validation, idempotent import, aggregation, forecasting, KPI
+calculation, alert evaluation, Excel/PDF report generation, and durable SQLite run
+logging. It fails closed and records the exact stage and error if a step fails.
+
+Reports are written to:
+
+- `output/excel/cashpilot_treasury_report.xlsx`
+- `output/pdf/cashpilot_treasury_report.pdf`
+
+To run a local weekly process every Monday at 07:00 Casablanca time:
+
+```bash
+uv run cashpilot-schedule \
+  --source data/raw/<downloaded-file>.csv \
+  --day-of-week mon --hour 7 --minute 0 \
+  --timezone Africa/Casablanca
+```
+
+The scheduler is a foreground local process and stops safely with `Ctrl-C`. It sends no
+email and requires no credentials or paid API. See [automation details](docs/AUTOMATION.md).
 

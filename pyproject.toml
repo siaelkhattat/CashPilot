@@ -11,8 +11,12 @@ requires-python = ">=3.10,<3.14"
 license = { text = "MIT" }
 authors = [{ name = "CashPilot contributors" }]
 dependencies = [
+  "apscheduler==3.11.3",
+  "openpyxl==3.1.5",
   "pandas==2.3.3",
   "plotly==7.2.0",
+  "pypdf==7.2.0",
+  "reportlab==4.4.10",
   "statsmodels==0.15.0",
   "streamlit==1.65.0",
 ]
@@ -25,8 +29,10 @@ dev = [
 
 [project.scripts]
 cashpilot-acquire = "cashpilot.acquisition:main"
-cashpilot-import = "cashpilot.importing:main"
 cashpilot-forecast = "cashpilot.forecasting:main"
+cashpilot-import = "cashpilot.importing:main"
+cashpilot-run = "cashpilot.automation:main"
+cashpilot-schedule = "cashpilot.scheduler:main"
 cashpilot-validate = "cashpilot.validation:main"
 
 [tool.setuptools.packages.find]

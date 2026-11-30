@@ -101,3 +101,23 @@
 - **Rationale:** provides a credible analyst workflow without credentials, external
   messaging or unsupported automation.
 
+## ADR-010 — Transactional workflow with durable stage logging
+
+- **Date:** 2026-11-30
+- **Status:** accepted
+- **Decision:** expose one `cashpilot-run` command that records `running`, `succeeded`
+  or `failed` in SQLite with the current stage, timing, result or bounded error text.
+  Invalid source data stops before forecast/report refresh.
+- **Rationale:** distinguishes a fresh successful forecast from stale artifacts after a
+  failure and makes scheduled operation auditable.
+
+## ADR-011 — Local scheduler and local reports only
+
+- **Date:** 2026-11-30
+- **Status:** accepted
+- **Decision:** use a foreground APScheduler weekly cron trigger with one coalescing job,
+  and generate local Excel/PDF files. Do not require email, cloud storage, bank access or
+  paid services.
+- **Rationale:** satisfies repeatable automation while preserving the advisory-only,
+  local-first security boundary.
+
