@@ -1,3 +1,0 @@
-[console_scripts]
-cashpilot-acquire = cashpilot.acquisition:main
-cashpilot-validate = cashpilot.validation:main
