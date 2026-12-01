@@ -121,3 +121,28 @@
 - **Rationale:** satisfies repeatable automation while preserving the advisory-only,
   local-first security boundary.
 
+## ADR-012 — Prefer transparent robust anomaly review over unsupported ML claims
+
+- **Date:** 2026-12-01
+- **Status:** accepted
+- **Decision:** score weekly deposits, withdrawals and net cash flow against only their
+  prior 26 weeks using rolling median/MAD, require at least 13 prior observations and
+  flag absolute robust scores of at least 4.0 for analyst review. Do not implement
+  payment-delay prediction or label any observation as fraud.
+- **Rationale:** the 241-week series supports an auditable unusual-magnitude screen, but
+  it has no invoice due/settlement dates, counterparties or anomaly ground truth.
+  Isolation Forest would add opacity and tuning without evidence of superior analyst
+  value. The shifted rolling window and future-mutation test provide explicit leakage
+  control.
+
+## ADR-013 — Measure automation overhead without claiming labor savings
+
+- **Date:** 2026-12-01
+- **Status:** accepted
+- **Decision:** benchmark the integrated single-process workflow against the same
+  import, forecast, anomaly and reporting stages launched as four Python processes,
+  using one warmup and five alternating timed repetitions per mode.
+- **Rationale:** this comparison is repeatable and isolates local orchestration overhead.
+  It is not a manual analyst baseline, human productivity estimate, avoided loss or
+  monetary benefit, so none of those claims are made.
+

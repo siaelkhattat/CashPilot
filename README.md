@@ -6,7 +6,7 @@ not a banking system, and it never initiates payments.
 
 ## Current status
 
-Milestone M1 is complete. The selected source is the U.S. Treasury Bureau of the
+Milestones M1–M6 are complete. The selected source is the U.S. Treasury Bureau of the
 Fiscal Service **Daily Treasury Statement (DTS)**. It contains observed daily opening
 and closing Treasury General Account balances and daily deposits and withdrawals.
 Amounts are USD millions. This is real public-sector treasury data, not a corporate
@@ -19,6 +19,27 @@ The 2026-11-30 inspection acquired 10,122 rows (2015-01-02 through 2026-11-25).
 All rows passed schema validation. The internally consistent TGA regime contains
 1,155 reporting days from 2022-04-18 onward; daily balance reconciliation differs by
 at most USD 1 million because the publisher rounds every figure to USD millions.
+
+![CashPilot executive dashboard](docs/assets/cashpilot-dashboard.jpg)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    API[Official Fiscal Data API] --> RAW[Immutable CSV + SHA-256 manifest]
+    RAW --> VAL[Schema and financial validation]
+    VAL -->|invalid| Q[Quarantine with reasons]
+    VAL -->|valid| NORM[Normalize and reconcile TGA facts]
+    NORM --> DB[(SQLite facts and run log)]
+    DB --> WEEK[Weekly treasury aggregation]
+    WEEK --> FC[Rolling-origin forecast and uncertainty]
+    WEEK --> AN[Backward-looking anomaly review]
+    FC --> SC[Scenarios, reserve gaps and alerts]
+    AN --> UI[Streamlit analyst dashboard]
+    SC --> UI
+    SC --> REP[Excel and PDF reports]
+    REP --> SCH[Auditable local scheduled workflow]
+```
 
 ## Setup
 
@@ -36,6 +57,7 @@ uv run cashpilot-validate data/raw/<downloaded-file>.csv \
   --quarantine data/quarantine/rejected_rows.csv
 uv run cashpilot-import data/raw/<downloaded-file>.csv
 uv run cashpilot-forecast
+uv run cashpilot-anomalies
 uv run cashpilot-run \
   --source data/raw/<downloaded-file>.csv \
   --minimum-reserve 500000
@@ -81,6 +103,10 @@ uv run ruff check .
   uncertainty artifacts.
 - six-tab Streamlit dashboard with data-quality evidence, history, model evaluation,
   explicit scenario controls and advisory reserve/funding/freshness alerts.
+- backward-looking robust anomaly scores for analyst review, explicitly never fraud
+  labels, plus tested prevention of future-data leakage.
+- durable workflow logging, local weekly scheduling, Excel/PDF analyst reports and
+  GitHub Actions CI.
 
 ## Verified forecasting result
 
@@ -97,6 +123,16 @@ model metadata, the next 13-week conditional forecast, and an uncertainty chart 
 The dashboard reads generated artifacts rather than hard-coded demo values. Scenario
 reserve thresholds, timing delays, flow stresses and financing are explicit user inputs;
 scenario paths are always labeled modeled and never overwrite observations.
+
+The anomaly review compares each weekly inflow, outflow and net flow with only its
+preceding 26 weeks using a median/MAD robust score. On this acquisition it scores 645
+target-weeks and flags two net-flow observations at the configured absolute score of
+4.0. Both occur in April and may be calendar effects; without event or fraud labels,
+they are review prompts only. Payment-delay prediction is intentionally omitted because
+the source has no invoice due dates or settlement dates. See
+[advanced analytics](docs/ADVANCED_ANALYTICS.md).
+
+![CashPilot forecast and model evidence](docs/assets/cashpilot-models.jpg)
 
 ## Local automation and reports
 
@@ -120,4 +156,26 @@ uv run cashpilot-schedule \
 
 The scheduler is a foreground local process and stops safely with `Ctrl-C`. It sends no
 email and requires no credentials or paid API. See [automation details](docs/AUTOMATION.md).
+
+## Measured evidence and portfolio narrative
+
+The selected model improves untouched-test WAPE by 4.76 percentage points for deposits
+and 3.59 points for withdrawals versus plain naive, while its uncertainty intervals
+remain visibly under-calibrated. A five-run local benchmark compares the integrated
+single-process workflow with the same automated stages launched as four processes; it
+measures orchestration overhead only, not analyst labor or monetary savings. Exact
+samples and limitations are in [measured impact](docs/IMPACT.md). For an interview-ready
+problem, design, tradeoff and usage explanation, see [the portfolio guide](docs/PORTFOLIO.md).
+
+## Known limitations
+
+- Sovereign TGA activity has different drivers from a corporate operating ledger.
+- The coherent four-field reporting regime begins in April 2022, leaving 241 weeks.
+- Forecasts are univariate and calendar seasonality is learned from a small sample.
+- Nominal 90% intervals covered only 76.9% of deposit and 69.2% of withdrawal test
+  observations; they are uncertainty guides, not guarantees.
+- Scenarios are conditional assumptions. The USD 500,000 million example reserve is
+  hypothetical and is not a Treasury policy threshold.
+- There are no invoices, counterparties, due dates, settlement dates or fraud labels,
+  so DSO/DPO/DIO/CCC and payment-delay or fraud performance metrics are unavailable.
 

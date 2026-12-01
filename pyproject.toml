@@ -29,8 +29,10 @@ dev = [
 
 [project.scripts]
 cashpilot-acquire = "cashpilot.acquisition:main"
+cashpilot-anomalies = "cashpilot.anomaly:main"
 cashpilot-forecast = "cashpilot.forecasting:main"
 cashpilot-import = "cashpilot.importing:main"
+cashpilot-report = "cashpilot.report_cli:main"
 cashpilot-run = "cashpilot.automation:main"
 cashpilot-schedule = "cashpilot.scheduler:main"
 cashpilot-validate = "cashpilot.validation:main"

@@ -166,6 +166,12 @@ if missing_paths:
     st.stop()
 
 daily, weekly, forecast, model_metrics, metadata = load_artifacts(str(DATABASE), str(REPORTS_DIR))
+anomaly_path = REPORTS_DIR / "anomalies.csv"
+anomalies = (
+    pd.read_csv(anomaly_path, parse_dates=["week_ending"])
+    if anomaly_path.exists()
+    else pd.DataFrame()
+)
 forecast_origin = date.fromisoformat(str(metadata["forecast_origin_observed_date"]))
 coverage = metadata["uncertainty"]["empirical_untouched_test_coverage"]
 selected_models = metadata["selected_models_from_validation_only"]
@@ -302,6 +308,29 @@ with history:
         margin=dict(l=20, r=20, t=55, b=20),
     )
     st.plotly_chart(net_figure, width="stretch", key="history_net_chart")
+    st.subheader("Unusual magnitude review")
+    if anomalies.empty:
+        st.caption("Run `cashpilot-anomalies` or `cashpilot-run` to refresh anomaly review.")
+    else:
+        flagged = anomalies.loc[anomalies["is_unusual"]].sort_values("week_ending", ascending=False)
+        st.write(
+            f"{len(flagged)} target-weeks exceed the backward-looking robust threshold. "
+            "These are review flags, not fraud labels."
+        )
+        st.dataframe(
+            flagged[
+                [
+                    "week_ending",
+                    "target",
+                    "observed_value",
+                    "prior_rolling_median",
+                    "robust_z_score",
+                    "review_label",
+                ]
+            ],
+            width="stretch",
+            hide_index=True,
+        )
 
 with forecast_tab:
     st.plotly_chart(forecast_chart(weekly, forecast), width="stretch", key="models_forecast_chart")

@@ -12,6 +12,7 @@ from pathlib import Path
 import pandas as pd
 
 from cashpilot.alerts import evaluate_alerts
+from cashpilot.anomaly import run_anomaly_review
 from cashpilot.forecasting import run_forecast
 from cashpilot.importing import run_import
 from cashpilot.kpis import calculate_supported_kpis
@@ -47,6 +48,9 @@ def run_workflow(
         stage = "forecasting"
         update_stage(database, run_id, stage)
         forecast_result = run_forecast(database, artifacts_dir)
+        stage = "anomaly_review"
+        update_stage(database, run_id, stage)
+        anomaly_result = run_anomaly_review(database, artifacts_dir / "anomalies.csv")
         daily = load_daily_facts(database)
         weekly = aggregate_weekly(daily)
         forecast = pd.read_csv(artifacts_dir / "forecast.csv", parse_dates=["forecast_date"])
@@ -99,6 +103,7 @@ def run_workflow(
             "duration_seconds": duration,
             "import": import_result,
             "forecast": forecast_result,
+            "anomaly_review": anomaly_result,
             "alert_count": len(alerts),
             "reports": {
                 "excel": str(report_paths.excel),

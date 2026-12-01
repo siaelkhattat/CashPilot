@@ -20,10 +20,11 @@ Stages execute in this order:
 2. normalize/reconcile daily TGA facts and perform idempotent SQLite import;
 3. aggregate weekly facts and refresh descriptive diagnostics;
 4. run rolling-origin model comparison, untouched test and 13-week forecast;
-5. calculate only supported treasury KPIs;
-6. evaluate local advisory alerts;
-7. generate Excel and PDF analyst reports;
-8. finalize the SQLite run record and JSON workflow summary.
+5. score backward-looking robust anomaly flags for analyst review;
+6. calculate only supported treasury KPIs;
+7. evaluate local advisory alerts;
+8. generate Excel and PDF analyst reports;
+9. finalize the SQLite run record and JSON workflow summary.
 
 Each `workflow_runs` record stores a UUID, UTC timestamps, status, current/final stage,
 source path, elapsed seconds, bounded error details and result JSON. On invalid input the
@@ -74,9 +75,9 @@ The final M5 real-data run on 2026-11-30:
 - generated the Excel workbook and a three-page A4 PDF;
 - completed successfully in approximately 3.5 seconds on this machine.
 
-That timing is a single execution observation, not a productivity-savings claim. M6
-uses a repeatable benchmark sample before comparing the workflow with a defined manual
-process.
+That timing is a single execution observation, not a productivity-savings claim. The
+M6 benchmark uses equivalent automated stages and is documented in
+[`IMPACT.md`](IMPACT.md); it is deliberately not described as a manual-process saving.
 
 ## Continuous integration
 
